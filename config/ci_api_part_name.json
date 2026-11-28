@@ -12557,6 +12557,27 @@
                 "ace_engine"
             ],
             "build_targets": {}
+        },
+        {
+            "path": "interface/sdk-js/kits/@kit.ModelManagerSystemKit.d.ts",
+            "bundle_name": [
+                "model_manager_service"
+            ],
+            "build_targets": {}
+        },
+        {
+            "path": "interface/sdk-js/api/@ohos.data.modelManager.d.ts",
+            "bundle_name": [
+                "model_manager_service"
+            ],
+            "build_targets": {}
+        },
+        {
+            "path": "interface/sdk-js/zh-cn/api/@ohos.data.modelManager.d.ts",
+            "bundle_name": [
+                "model_manager_service"
+            ],
+            "build_targets": {}
         }
     ],
     "sdk_c": [
