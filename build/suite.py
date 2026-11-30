@@ -304,7 +304,7 @@ class SuiteModuleWithTestbundleBuilder:
     def _generate_json_by_template(source_file, module_name, dest_file):
         source_content = utils.read_file(source_file)
         values = {"module": module_name}
-        xml_content = Template(source_content).substitute(values)
+        xml_content = Template(source_content).safe_substitute(values)
         utils.write_file(dest_file, xml_content, False)
 
     @staticmethod
@@ -319,7 +319,7 @@ class SuiteModuleWithTestbundleBuilder:
                             os.path.dirname(test_xml))
         tmpl_content = utils.read_file(tmpl_file)
         values = {"module": module_name}
-        xml_content = Template(tmpl_content).substitute(values)
+        xml_content = Template(tmpl_content).safe_substitute(values)
         utils.write_file(config_file, xml_content, False)
 
     def _copy_file(self, source, target):
