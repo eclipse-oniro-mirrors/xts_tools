@@ -14,9 +14,9 @@
 # limitations under the License.
 
 # Copy a binary source file to a destination if the source exists.
-# If the source file does not exist, skip the copy and create an empty
-# placeholder at the destination so the calling GN action's declared
-# output is always satisfied (no error).
+# If the source file does not exist, skip the copy.
+# Always create a .stamp file next to the destination, which is the
+# declared output expected by the calling ninja action (no error).
 #
 # Usage: copy_binary_file.sh <source_file> <dest_file>
 
@@ -32,5 +32,6 @@ if [ -f "$source_file" ]; then
   echo "copied: $source_file -> $dest_file"
 else
   echo "source file not found, skip copy: $source_file"
-  touch "$dest_file"
 fi
+
+touch "${dest_file}.stamp"
