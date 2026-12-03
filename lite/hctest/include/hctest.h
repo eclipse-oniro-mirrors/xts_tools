@@ -182,6 +182,7 @@ TestSuiteManager *GetTestMgrInstance(void);
 #endif /* HCTEST_NEW_RUNNER */
 
 void LiteTestPrint(const char *fmt, ...);
+void ObtainSystemParams(void);
 
 #ifdef __cplusplus
 #if __cplusplus

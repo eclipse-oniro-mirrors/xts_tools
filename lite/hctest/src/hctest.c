@@ -327,6 +327,7 @@ static void RunSpecialTestSuite(
 
 static void RunTestSuite(const char *suite_name)
 {
+    ObtainSystemParams();
     printf("Start to run test suite:%s\n", suite_name);
     CTestSuite *curSuite = GetTestSuite(suite_name);
     if (curSuite != NULL) {
@@ -633,7 +634,6 @@ static void InitTestSuiteMgr(void)
     g_testSuiteManager.RunSpecialTestSuite = RunSpecialTestSuite;
     g_testSuiteManager.RunTestSuite = RunTestSuite;
     printf("[%10s] HCTest Framework inited.\n", "HCtest Service");
-    ObtainSystemParams();
 }
 CORE_INIT_PRI(InitTestSuiteMgr, 4);
 TestSuiteManager *GetTestMgrInstance(void)
