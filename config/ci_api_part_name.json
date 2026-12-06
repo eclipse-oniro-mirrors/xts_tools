@@ -13513,6 +13513,13 @@
             "build_targets": {}
         },
         {
+            "path": "drivers/interface/udx",
+            "bundle_name": [
+                "drivers_interface_udx"
+            ],
+            "build_targets": {}
+        },
+        {
             "path": "drivers/interface/camera",
             "bundle_name": [
                 "drivers_interface_camera"
