@@ -381,35 +381,10 @@ template("ohos_testsuite_base") {
 template("ohos_testsuite_base_with_filter") {
   if (XTS_SUITETYPE == [] ||
       filter_include(XTS_SUITETYPE, [ invoker.suite_type ]) != []) {
-    # Begin: 临时方案：复制hypium到工程路径，hvigor支持ohosTest后可删除
-    if (invoker.suite_type == "hap_static") {
-      _cwd = rebase_path(".")
-      _cp_hypium = "${target_name}_cp_hypium"
-      _cp_script = rebase_path("//test/xts/tools/build/copy_hypium_static.sh")
-      _stamp_out_dir = "${root_out_dir}/copy_hypium_static"
-
-      action(_cp_hypium) {
-        testonly = true
-        script = _cp_script
-        args = [
-          _cwd,
-          rebase_path(_stamp_out_dir),
-          _cp_hypium,
-        ]
-        inputs = [ _cp_script ]
-        outputs = [ "${_stamp_out_dir}/${_cp_hypium}.stamp" ]
-      }
-    }
-
     target("ohos_testsuite_base", "${target_name}") {
       forward_variables_from(invoker, "*", [ "deps" ])
 
       deps = []
-      if (invoker.suite_type == "hap_static") {
-        deps += [ ":${_cp_hypium}" ]
-      }
-
-      # End: 临时方案：复制hypium到工程路径，hvigor支持ohosTest后可删除
 
       if (defined(invoker.deps)) {
         deps += invoker.deps
