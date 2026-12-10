@@ -24,7 +24,12 @@ XTS精准编译框架：
 
 ## 接口仓变更
 
-接口仓文件变更，若影响SDK生成（如增删接口），则需编译XTS目标验证，使用配置文件来管理接口文件归属的部件、影响的XTS目标
+接口仓文件变更，若影响SDK生成（如增删接口），则需编译XTS目标验证。接口文件归属部件的匹配以**syscap自动推导为主**：接口文件（`.d.ts`/`.h`/`.idl`）中的`@syscap`注解与部件仓`bundle.json::component::syscap`求交，即可自动推导出接口归属部件，**带syscap注解的新接口文件无需任何配置**。配置文件仅作为补充，用于以下场景：
+- 接口文件无`@syscap`注解（如`build-tools`脚本、纯翻译文件等），无法自动推导归属
+- 接口变更需额外编译其它部件的用例（配置`bundle_name`）
+- 接口变更需指定额外XTS目标（配置`build_targets`）
+
+注意：**删除**接口文件时，因文件内容已不可读取，框架不再将其加入接口匹配列表，相关用例的下线/调整由接口开发自行保证
 
 配置路径：[`test/xts/tools/config/ci_api_part_name.json`](https://gitcode.com/openharmony/xts_tools/blob/master/config/ci_api_part_name.json)
 
@@ -51,7 +56,7 @@ XTS精准编译框架：
 > 类型：字符串，接口目录或文件路径。若为目录，则该目录下所有文件变更都将视作匹配
 
 `bundle_name`
-> 类型：字符串列表，该接口目录或文件路径所归属/影响的部件仓名称，**此项必填，不能为空**
+> 类型：字符串列表，该接口目录或文件路径所归属/影响的**额外**部件仓名称。syscap推导出的部件会与本配置自动合并去重，因此此处只需填写syscap推导不到或需额外补充的部件；无`@syscap`注解的文件（无法自动推导）配置此项作为兜底，**此时必填，不能为空**
 
 `build_targets`
 > 类型：对象，用于指定不同XTS套件中除`bundle_name`中部件对应的XTS目标外，受影响的额外XTS目标
@@ -76,7 +81,15 @@ Example
 
 ### 最终编译目标
 
-需编译的XTS套件目标 = `bundle_name`中所有部件对应的XTS目标 + `build_targets`中所配置的XTS目标
+需编译的XTS套件目标 = 接口文件`@syscap`推导出的部件对应的XTS目标 + `bundle_name`中所配置部件对应的XTS目标 + `build_targets`中所配置的XTS目标（前两者自动合并去重）
+
+### 透明度告警
+
+匹配过程中框架会对变更接口文件（已被`ci_api_ignore.json`过滤的文件与删除的文件不在检查范围）做三类**提示性检查**，比对全部完成后以`[XTS WARNING]`统一输出，**不会阻塞编译**：
+
+1. **源码接口文件缺少`@syscap`注解**（`.ts`/`.ets`/`.h`/`.idl`）：归属只能依赖配置推导。如属正常（如kits聚合文件、工具脚本）可忽略；如是新接口，建议补充`@syscap`注解，即可免配置
+2. **声明了`@syscap`但无部件认领**：接口可能没有对应实现，或部件`bundle.json::component::syscap`漏声明。建议推动归属部件补声明，数据补全后配置兜底即可移除
+3. **配置的`bundle_name`未包含syscap推导出的归属部件**（含目录级模糊匹配命中的条目）：理论上配置至少应覆盖接口所在部件、再额外指定其它部件。该告警通常意味着配置失准（如目录配置映射到了错误部件），建议核对修正
 
 ## 接口仓变更-白名单
 
@@ -111,7 +124,7 @@ Example
 - **单星号（`*`, Asterisk）**：匹配同一目录层级下的任意字符，遇路径分隔符`/`即停止匹配
 - **双星号（`**`, Globstar）**：匹配任意字符，可跨越任意层级的路径分隔符`/`进行递归匹配。若将`**`混合在其它非分隔符字符中使用（如`path/**tail/`），将自动降级为`*`，此时`path/**tail`等价于`/path/*tail`
 - **目录强类型指示`/`**：规则以`/`结尾时，作为强类型指示，仅能匹配目录（及目录下所有内容）。若路径表示一个文件，则此规则无法匹配
-- **保留标识`!`**：规则以`!`开头表示“保留”该匹配项。被保留的文件不会被忽略，必须在[`test/xts/tools/config/ci_api_part_name.json`](https://gitcode.com/openharmony/xts_tools/blob/master/config/ci_api_part_name.json)正确配置归属部件，否则将导致后续编译失败
+- **保留标识`!`**：规则以`!`开头表示“保留”该匹配项。被保留的文件不会进入忽略流程，将参与syscap推导与配置匹配；若其既无`@syscap`注解可推导归属，又在[`test/xts/tools/config/ci_api_part_name.json`](https://gitcode.com/openharmony/xts_tools/blob/master/config/ci_api_part_name.json)中无配置，将导致后续编译失败
 
 **匹配优先级**：
 - 按配置列表**从上到下**的顺序执行匹配

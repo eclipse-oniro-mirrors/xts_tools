@@ -21,6 +21,7 @@ import re
 import json
 import sys
 import logging
+import threading
 from enum import Enum
 from pathlib import Path
 
@@ -261,6 +262,105 @@ class MatchConfig:
             return []
         else:
             return cls.uncompile_suites[root_tgt]
+
+
+SYSCAP_PATTERN = re.compile(r'@syscap\s+(SystemCapability\.[\w.]+)')
+
+# 接口仓中承载 API 声明的源码文件扩展名(.d.ts/.d.ets 由后缀匹配自然覆盖).
+# 实测三仓分布: sdk-js 为 .ts/.ets, sdk_c 为 .h, drivers/interface 为 .idl/.h;
+# drivers/interface 下的 .cpp 属 hc-gen 工具源码, 不承载接口声明, 不纳入.
+# 这些文件原则上应声明 @syscap 注解, 缺失时精准编译仅输出 warning 提示(不拦截)
+INTERFACE_SOURCE_EXTENSIONS = {'.ts', '.ets', '.h', '.idl'}
+
+
+def extract_syscaps(file_path) -> set:
+    """
+    Extract the deduplicated syscap annotation set of an interface file.
+
+    Interface files (.d.ts / .h / .idl ...) annotate each API with a jsdoc-style
+    '@syscap SystemCapability.X.Y.Z' tag; all tags found in the file are collected.
+    """
+    syscaps = set()
+    try:
+        with open(file_path, 'r', encoding='utf-8', errors='ignore') as file:
+            content = file.read()
+    except Exception as err:
+        print("warning: Failed to read interface file {}: {}".format(file_path, err))
+        return syscaps
+    syscaps.update(SYSCAP_PATTERN.findall(content))
+    return syscaps
+
+
+class BundleSyscapIndex:
+    """
+    syscap -> bundle_name index built from the bundle.json files across the codebase.
+
+    Components claim their syscaps in bundle.json::component::syscap while interface
+    files declare them via '@syscap' annotations, so intersecting both sides maps an
+    interface file to the components (bundle_name) that implement its APIs.
+    The index is built lazily (thread-safe) and cached per codebase root.
+    """
+    _index_cache = {}
+    _index_lock = threading.Lock()
+
+    def __init__(self, code_root_dir):
+        self._code_root_dir = code_root_dir
+        self._exact_map = {}      # syscap -> set(bundle_name)
+        self._wildcard_list = []  # (syscap_prefix, bundle_name) for 'SystemCapability.X.*' style
+
+    @classmethod
+    def get_index(cls, code_root_dir):
+        with cls._index_lock:
+            index = cls._index_cache.get(code_root_dir)
+            if index is None:
+                index = cls(code_root_dir)
+                index.build()
+                cls._index_cache[code_root_dir] = index
+        return index
+
+    def build(self):
+        skip_dirs = {'out', 'node_modules'}
+        for root, dirs, files in os.walk(self._code_root_dir):
+            # 裁剪隐藏目录及编译/依赖产物目录, bundle.json不会位于其中
+            dirs[:] = [d for d in dirs if not d.startswith('.') and d not in skip_dirs]
+            if 'bundle.json' not in files:
+                continue
+            bundle_file = os.path.join(root, 'bundle.json')
+            try:
+                with open(bundle_file, 'r', encoding='utf-8') as file:
+                    data = json.load(file)
+            except Exception as err:
+                print("warning: Failed to load {}: {}".format(bundle_file, err))
+                continue
+            component = data.get('component') or {}
+            bundle_name = component.get('name')
+            syscaps = component.get('syscap') or []
+            if not bundle_name or not isinstance(syscaps, list):
+                continue
+            for syscap in syscaps:
+                if not isinstance(syscap, str) or not syscap:
+                    continue
+                # 归一化 'SystemCapability.X.Y.Z = false' 形式: 官方 syscap 收集器
+                # (syscap_codec) 将 '= false' 视为"该系统能力未启用"并剔除, 但部件与
+                # 接口的归属关系仍然成立(实测 13 个此类条目与 ci_api_part_name.json
+                # 人工配置的部件 100% 一致), 故此处剥离后缀仍视为认领
+                syscap = syscap.split(' = ')[0].strip()
+                if not syscap:
+                    continue
+                if syscap.endswith('*'):
+                    # 'SystemCapability.X.*' 前缀匹配任意 'SystemCapability.X.<...>' syscap
+                    self._wildcard_list.append((syscap[:-1], bundle_name))
+                else:
+                    self._exact_map.setdefault(syscap, set()).add(bundle_name)
+
+    def get_bundle_names(self, syscaps) -> list:
+        matched = set()
+        for syscap in syscaps:
+            matched.update(self._exact_map.get(syscap, set()))
+            for prefix, bundle_name in self._wildcard_list:
+                if syscap.startswith(prefix):
+                    matched.add(bundle_name)
+        return list(matched)
 
 
 class XTSTargetUtils:
