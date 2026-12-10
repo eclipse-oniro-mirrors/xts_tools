@@ -935,3 +935,28 @@ template("ohos_xts_executable") {
     forward_variables_from(invoker, "*")
   }
 }
+
+# Copy a single resource file from //prebuilts/xts_res/<suite>/<file> into
+# ${SUITE_OUT_DIR}/resource/<file>. The <suite> segment is derived from
+# XTS_SUITENAME (acts/dcts/hats/hits). Source existence is checked inside
+# copy_binary_file.sh; missing sources are silently skipped.
+#
+# Parameters:
+#   resource_file  - relative path under prebuilts/xts_res/<suite>/
+template("ohos_xts_copy_resource") {
+  assert(defined(invoker.resource_file),
+         "resource_file is required in target ${target_name}")
+  _src = "//prebuilts/xts_res/${XTS_SUITENAME}/" + invoker.resource_file
+  _dst = "${SUITE_OUT_DIR}/resource/" + invoker.resource_file
+  _stamp = "${root_out_dir}/xts_copy_resource/${XTS_SUITENAME}/${target_name}.stamp"
+  action(target_name) {
+    testonly = true
+    script = "//test/xts/tools/build/copy_binary_file.sh"
+    args = [
+      rebase_path(_src),
+      rebase_path(_dst),
+      rebase_path(_stamp),
+    ]
+    outputs = [ _stamp ]
+  }
+}
