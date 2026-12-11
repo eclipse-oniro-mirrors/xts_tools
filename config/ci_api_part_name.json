@@ -13602,6 +13602,13 @@
                 "drivers_interface_nearlink"
             ],
             "build_targets": {}
+        },
+        {
+            "path": "drivers/interface/pcie",
+            "bundle_name": [
+                "drivers_interface_pcie"
+            ],
+            "build_targets": {}
         }
     ]
 }
