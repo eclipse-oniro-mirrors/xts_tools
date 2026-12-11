@@ -24,16 +24,43 @@ XTS精准编译框架：
 
 ## 接口仓变更
 
-接口仓文件变更，若影响SDK生成（如增删接口），则需编译XTS目标验证。接口文件归属部件的匹配以**syscap自动推导为主**：接口文件（`.d.ts`/`.h`/`.idl`）中的`@syscap`注解与部件仓`bundle.json::component::syscap`求交，即可自动推导出接口归属部件，**带syscap注解的新接口文件无需任何配置**。配置文件仅作为补充，用于以下场景：
+### 接口仓变更配置决策树
+
+接口仓文件变更后，先对照下面的决策树确定需要配置哪个文件：
+
+```text
+接口仓文件变更
+ │
+ ├─ 文件修改不影响用例 → 填入 ci_api_ignore.json，忽略后不参与任何匹配与编译 ── ✓ 结束
+ │
+ ├─【新增/修改】
+ │   ① 文件含 @syscap 注解，可根据 syscap 推导所属部件
+ │      → 无需配置，自动编译推导出部件对应的用例 ── ✓（多数开发者止步于此）
+ │   ② 无法根据 @syscap 推导所属部件（如无 @syscap 的脚本/翻译文件，或 syscap 无部件认领）
+ │      → ci_api_part_name.json 配置 bundle_name（不配则报错）
+ │   ③ 文件修改需要额外编译指定部件的用例
+ │      → ci_api_part_name.json 配置 bundle_name（可与①叠加，另可用 build_targets 追加额外目标）
+ │
+ └─【删除】文件内容不可读，不参与 syscap 与 ci_api_part_name.json 匹配
+     ├─ 在 ci_api_ignore.json 配过 → 忽略 ── ✓（文档类删除走这条）
+     └─ 否则必须 ci_api_rm_part_name.json 配置兜底
+        └─ 未配置 → 直接报错，报错信息引导至此配置
+```
+
+一句话：能忽略走`ci_api_ignore.json`；能推导靠`@syscap`；推导不到或需额外编译配`ci_api_part_name.json`；要删除必配`ci_api_rm_part_name.json`。另注意：`ci_api_part_name.json`与`ci_api_rm_part_name.json`中的目录条目不带尾部`/`。
+
+### 配置文件书写详情
+
+接口仓文件变更，若影响XTS用例编译（如增删接口，用例可能引用受影响的接口），则需编译XTS目标验证。接口文件归属部件的匹配以**syscap自动推导为主**：接口文件中的`@syscap`注解与部件仓`bundle.json::component::syscap`求交，即可自动推导出接口归属部件，**带syscap注解的新接口文件无需任何配置**。配置文件仅作为补充，用于以下场景：
 - 接口文件无`@syscap`注解（如`build-tools`脚本、纯翻译文件等），无法自动推导归属
 - 接口变更需额外编译其它部件的用例（配置`bundle_name`）
 - 接口变更需指定额外XTS目标（配置`build_targets`）
 
-注意：**删除**接口文件时，因文件内容已不可读取，框架不再将其加入接口匹配列表，相关用例的下线/调整由接口开发自行保证
+注意：**删除**接口文件时，因文件内容已不可读取，框架不将其纳入syscap推导与`ci_api_part_name.json`配置匹配，**必须在**[`ci_api_rm_part_name.json`](#删除接口兜底)**中配置兜底**；未配置时精准编译将直接报错，并在报错信息中引导至此配置
 
 配置路径：[`test/xts/tools/config/ci_api_part_name.json`](https://gitcode.com/openharmony/xts_tools/blob/master/config/ci_api_part_name.json)
 
-### Syntax
+#### Syntax
 ```json
 {
   "<interface_repo_name>": [
@@ -48,7 +75,7 @@ XTS精准编译框架：
 }
 ```
 
-### 配置说明
+#### 配置说明
 `<interface_repo_name>`
 > 类型：字符串，接口仓名称，目前支持`sdk-js`、`sdk_c`和`driver_interface`，线上版本中均有配置，开发者只需在对应接口仓配置中新增即可，后续若新增接口仓请联系XTS团队进行适配
 
@@ -79,15 +106,23 @@ Example
 
 编译目标的配置支持简写（只写目标名）和全称（完整路径:目标名）两种形式。使用简写时要避免配置XTS套件仓中的重名目标，若有会抛出编译错误：未知目标（Unknown target）
 
-### 最终编译目标
+#### 最终编译目标
 
-需编译的XTS套件目标 = 接口文件`@syscap`推导出的部件对应的XTS目标 + `bundle_name`中所配置部件对应的XTS目标 + `build_targets`中所配置的XTS目标（前两者自动合并去重）
+需编译的XTS套件目标 = 接口文件`@syscap`推导出的部件对应的XTS目标 + `bundle_name`中所配置部件对应的XTS目标 + `build_targets`中所配置的XTS目标 + 删除的接口文件经`ci_api_rm_part_name.json`配置兜底的部件对应的XTS目标（仅变更中存在删除的接口文件时参与计算，各部件级目标自动合并去重）
+
+#### 删除接口兜底
+
+删除的接口文件因内容不可读取，不参与syscap推导与`ci_api_part_name.json`配置匹配，**必须在[`test/xts/tools/config/ci_api_rm_part_name.json`](https://gitcode.com/openharmony/xts_tools/blob/master/config/ci_api_rm_part_name.json)中配置兜底**，由删除接口的开发者配置：
+
+- 配置结构与[`ci_api_part_name.json`](https://gitcode.com/openharmony/xts_tools/blob/master/config/ci_api_part_name.json)完全一致（`path`/`bundle_name`/`build_targets`），但**仅作用于删除的接口文件**
+- 仅当变更中存在删除的接口文件时，框架才会读取该配置计算兜底用例；匹配计算逻辑与`ci_api_part_name.json`一致（支持文件路径与目录前缀匹配）
+- **删除的接口文件未在该文件中配置时，精准编译将直接报错**（报错信息会引导至此配置），不允许删除接口而不配置兜底的情况出现；确不影响用例的文件删除（如文档）可通过[`ci_api_ignore.json`](https://gitcode.com/openharmony/xts_tools/blob/master/config/ci_api_ignore.json)配置忽略
 
 ### 透明度告警
 
 匹配过程中框架会对变更接口文件（已被`ci_api_ignore.json`过滤的文件与删除的文件不在检查范围）做三类**提示性检查**，比对全部完成后以`[XTS WARNING]`统一输出，**不会阻塞编译**：
 
-1. **源码接口文件缺少`@syscap`注解**（`.ts`/`.ets`/`.h`/`.idl`）：归属只能依赖配置推导。如属正常（如kits聚合文件、工具脚本）可忽略；如是新接口，建议补充`@syscap`注解，即可免配置
+1. **源码接口文件缺少`@syscap`注解**：归属只能依赖配置推导。如属正常（如kits聚合文件、工具脚本）可忽略；如是新接口，建议补充`@syscap`注解，即可免配置
 2. **声明了`@syscap`但无部件认领**：接口可能没有对应实现，或部件`bundle.json::component::syscap`漏声明。建议推动归属部件补声明，数据补全后配置兜底即可移除
 3. **配置的`bundle_name`未包含syscap推导出的归属部件**（含目录级模糊匹配命中的条目）：理论上配置至少应覆盖接口所在部件、再额外指定其它部件。该告警通常意味着配置失准（如目录配置映射到了错误部件），建议核对修正
 
@@ -95,7 +130,7 @@ Example
 
 配置路径：[`test/xts/tools/config/ci_api_ignore.json`](https://gitcode.com/openharmony/xts_tools/blob/master/config/ci_api_ignore.json)
 
-并非所有接口仓文件或目录变更都影响SDK生成（如文档、许可文件等），因此这部分变更无需触发XTS编译，可在此文件中配置白名单进行过滤。
+并非所有接口仓文件或目录变更都影响XTS用例编译（如文档、许可文件等），因此这部分变更无需触发XTS编译，可在此文件中配置白名单进行过滤。
 
 ### Syntax
 ```json

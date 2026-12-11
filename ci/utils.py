@@ -104,8 +104,10 @@ class MatchConfig:
 
     INTERFACE_BUNDLE_NAME_PATH = os.path.join(config_path, "ci_api_part_name.json")
     INTERFACE_WHITELIST_PATH = os.path.join(config_path, "ci_api_ignore.json")
+    INTERFACE_REMOVE_API_PART_NAME_PATH = os.path.join(config_path, "ci_api_rm_part_name.json")
     interface_bundle_conf = {}
     interface_whitelist_conf = {}
+    interface_remove_api_conf = {}
 
     WHITE_LIST_PATH = os.path.join(config_path, "ci_target_white_list.json")
     white_list_repo = {}
@@ -151,12 +153,28 @@ class MatchConfig:
             with open(cls.INTERFACE_WHITELIST_PATH, 'r') as file:
                 cls.interface_whitelist_conf = json.load(file)
             print("INTERFACE_WHITELIST initialization end.")
+
+        if not cls.interface_remove_api_conf:
+            print("INTERFACE_REMOVE_API_PART_NAME initialization begin...")
+            if not os.path.exists(cls.INTERFACE_REMOVE_API_PART_NAME_PATH):
+                print("warning: Reading the configuration file is abnormal because {} not exist".format(
+                    cls.INTERFACE_REMOVE_API_PART_NAME_PATH))
+                return
+            with open(cls.INTERFACE_REMOVE_API_PART_NAME_PATH, 'r') as file:
+                cls.interface_remove_api_conf = json.load(file)
+            print("INTERFACE_REMOVE_API_PART_NAME initialization end.")
     
     @classmethod
     def get_interface_bundle_config(cls, repo_name: InterfaceRepo):
         if not cls.interface_bundle_conf:
             cls.interface_initialization()
         return cls.interface_bundle_conf.get(repo_name, {})
+
+    @classmethod
+    def get_interface_remove_api_config(cls, repo_name: InterfaceRepo):
+        if not cls.interface_remove_api_conf:
+            cls.interface_initialization()
+        return cls.interface_remove_api_conf.get(repo_name, {})
 
     @classmethod
     def get_interface_whitelist_config(cls):

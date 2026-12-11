@@ -253,6 +253,7 @@ class GetInterfaceData(Ci_Manager):
         self.bundle_name_list = []
         self.match_path_list = []
         self.no_match_path_list = []
+        self.no_match_delete_list = []
         self._suite_type = suite_type
         self._suite_name = XTSTargetUtils.get_suite_name(xts_root_dir)
         # syscap推导预计算结果(接口文件注解集合 / 部件仓索引), 由_prepare_syscap_data并发填充
@@ -276,6 +277,16 @@ class GetInterfaceData(Ci_Manager):
                 print("[ERROR] Cannot match path {}".format(path))
             raise RuntimeError("Interface file ownership mismatch")
 
+    # 抛出未在 ci_api_rm_part_name.json 配置兜底的删除接口路径
+    def delete_error(self, path_list):
+        if len(path_list) > 0:
+            print("[ERROR] Detected deleted interface file(s) without fallback config. "
+                  "Every deleted interface file must be configured in "
+                  "test/xts/tools/config/ci_api_rm_part_name.json for fallback build.")
+            for path in path_list:
+                print("[ERROR] Deleted interface file not configured: {}".format(path))
+            raise RuntimeError("Deleted interface file ownership mismatch")
+
     def get_targets_from_change(self, change_list):
         for store in change_list:
             if "hap_static" in self._suite_type and \
@@ -293,6 +304,14 @@ class GetInterfaceData(Ci_Manager):
             self.append_bundles_and_targets(candidates,
                                             MatchConfig.get_interface_path(repo_name),
                                             MatchConfig.get_interface_bundle_config(repo_name))
+
+        # 删除接口兜底: 仅存在删除的接口文件时, 依据 ci_api_rm_part_name.json
+        # 计算需编译的兜底用例(删除文件无法提取syscap, 不参与上方常规匹配)
+        if any(chg.delete for chg in candidates):
+            for repo_name in InterfaceRepo:
+                self.append_removed_api_bundles_and_targets(candidates,
+                                                            MatchConfig.get_interface_path(repo_name),
+                                                            MatchConfig.get_interface_remove_api_config(repo_name))
         self.append_extra_from_driver_interface(candidates)
 
         # 筛选出未匹配路径
@@ -309,6 +328,9 @@ class GetInterfaceData(Ci_Manager):
 
         # 抛出未匹配到 bundle_name 的路径
         self.path_error(self.no_match_path_list)
+
+        # 抛出未在 ci_api_rm_part_name.json 配置兜底的删除接口路径
+        self.delete_error(self.no_match_delete_list)
 
         # 根据bundle_name 查找对应 build_paths
         self._build_paths = XTSTargetUtils.getPathsByBundle(self.bundle_name_list, self._xts_root_dir)
@@ -456,13 +478,35 @@ class GetInterfaceData(Ci_Manager):
         for warning in self._interface_warnings:
             print("[XTS WARNING] {}".format(warning))
 
+    # 配置匹配的公共计算逻辑(被 ci_api_part_name.json 与 ci_api_rm_part_name.json
+    # 两个配置文件复用): 按配置项的 path(文件或父目录)匹配变更文件, 命中则合并
+    # bundle_name 与 build_targets, 返回该文件累计到的 bundle_name 列表
+    def _append_config_bundles_and_targets(self, chg, path, interface_configs) -> list:
+        config_bundles = []
+        for conf in interface_configs:
+            # 路径 && 目录均不匹配
+            if path != conf.get("path") and not \
+                PathUtils.is_parent_path(conf.get("path"), path):
+                continue
+
+            self.match_path_list.append(path)
+            chg.set_already_match_utils(True)
+
+            config_bundles += conf.get("bundle_name", [])
+            build_targets = XTSTargetUtils.filter_suite_targets(self._suite_name,
+                                                                conf.get("build_targets", {}).get(self._suite_name, []))
+
+            self._build_targets += build_targets
+        return config_bundles
+
     # 接口仓统一处理逻辑
     def append_bundles_and_targets(self, change_list, interface_path, interface_configs):
         for chg in change_list:
             if chg.path != interface_path:
                 continue
             # 删除的接口文件内容已不可读取, 无法提取syscap, 不再加入接口匹配列表,
-            # 其正确性(用例下线/调整)由接口开发自行保证
+            # 其兜底编译由 append_removed_api_bundles_and_targets 依据
+            # ci_api_rm_part_name.json 单独处理
             for path in chg.add + chg.modified:
                 self.sum_change_list_path.append(path)
 
@@ -474,21 +518,7 @@ class GetInterfaceData(Ci_Manager):
                     chg.set_already_match_utils(True)
 
                 # 2) 配置文件补充: 仅在需要额外bundle_name或指定build_targets时配置
-                config_bundles = []
-                for conf in interface_configs:
-                    # 路径 && 目录均不匹配
-                    if path != conf.get("path") and not \
-                        PathUtils.is_parent_path(conf.get("path"), path):
-                        continue
-
-                    self.match_path_list.append(path)
-                    chg.set_already_match_utils(True)
-
-                    config_bundles += conf.get("bundle_name", [])
-                    build_targets = XTSTargetUtils.filter_suite_targets(self._suite_name,
-                                                                        conf.get("build_targets", {}).get(self._suite_name, []))
-
-                    self._build_targets += build_targets
+                config_bundles = self._append_config_bundles_and_targets(chg, path, interface_configs)
 
                 # 透明度检查: 上述两类匹配依据的质量告警(仅收集, 稍后统一输出)
                 self._collect_interface_warnings(path,
@@ -498,6 +528,21 @@ class GetInterfaceData(Ci_Manager):
 
                 if config_bundles or syscap_bundles:
                     self.bundle_name_list += config_bundles + syscap_bundles
+
+    # 删除接口兜底处理逻辑: 删除的接口文件无法提取syscap, 单独依据
+    # ci_api_rm_part_name.json 的配置项计算需编译的兜底用例;
+    # 匹配计算复用 _append_config_bundles_and_targets, 与 ci_api_part_name.json 一致,
+    # 未配置的删除接口收集至 no_match_delete_list, 由 delete_error 统一报错拦截
+    def append_removed_api_bundles_and_targets(self, change_list, interface_path, interface_configs):
+        for chg in change_list:
+            if chg.path != interface_path:
+                continue
+            for path in chg.delete:
+                config_bundles = self._append_config_bundles_and_targets(chg, path, interface_configs)
+                if path in self.match_path_list:
+                    self.bundle_name_list += config_bundles
+                else:
+                    self.no_match_delete_list.append(path)
 
     # driver_interface 仓额外处理逻辑
     def append_extra_from_driver_interface(self, change_list):
