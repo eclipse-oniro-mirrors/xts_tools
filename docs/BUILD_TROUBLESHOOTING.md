@@ -3,11 +3,20 @@
 ## 无法找到接口文件对应的XTS目标配置
 
 ```bash
-[ERROR] Failed to obtain interface file ownership. Please config in test/xts/tools/config/ci_api_part_name.json
+[ERROR] Failed to obtain interface file ownership. No component matched by the @syscap annotations in the file, and no configuration found in test/xts/tools/config/ci_api_part_name.json.
 [ERROR] Cannot match path ...
 ```
 
-按提示在[`test/xts/tools/config/ci_api_part_name.json`](https://gitcode.com/openharmony/xts_tools/blob/master/config/ci_api_part_name.json)新增接口配置，**Cannot match path**部分列出了未匹配的接口文件，配置方式参考[精准编译配置指南](https://gitcode.com/openharmony/xts_tools/blob/master/docs/accurate-build-config-guide.md)
+按提示在[`test/xts/tools/config/ci_api_part_name.json`](https://gitcode.com/openharmony/xts_tools/blob/master/config/ci_api_part_name.json)新增接口配置，**Cannot match path**部分列出了未匹配的接口文件，配置方式参考[精准编译配置指南](https://gitcode.com/openharmony/xts_tools/blob/master/docs/accurate-build-config-guide.md)。若为带`@syscap`注解的新增/修改接口，也可补充`@syscap`注解后免配置自动推导
+
+## 删除的接口文件未配置兜底
+
+```bash
+[ERROR] Detected deleted interface file(s) without fallback config. Every deleted interface file must be configured in test/xts/tools/config/ci_api_rm_part_name.json for fallback build.
+[ERROR] Deleted interface file not configured: ...
+```
+
+**Deleted interface file not configured**部分列出了未配置兜底的删除接口文件，在[`test/xts/tools/config/ci_api_rm_part_name.json`](https://gitcode.com/openharmony/xts_tools/blob/master/config/ci_api_rm_part_name.json)中为其新增配置（结构同`ci_api_part_name.json`）；确不影响用例的删除（如文档）可在`ci_api_ignore.json`中配置忽略，配置方式参考[精准编译配置指南](https://gitcode.com/openharmony/xts_tools/blob/master/docs/accurate-build-config-guide.md)
 
 ## 接口文件配置格式有误
 
