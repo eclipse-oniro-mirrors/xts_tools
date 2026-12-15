@@ -4,7 +4,8 @@
     "api/config/",
     "api/form/",
     "zh-cn/",
-    "docs/"
+    "docs/",
+    "build-tools/interop/"
   ],
   "sdk_c": [
     "**/*.md",
