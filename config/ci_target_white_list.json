@@ -375,6 +375,25 @@
             }
         },
         {
+            "path": "prebuilts/config/hvigorw",
+            "bundle_name": "",
+            "add_bundle": [],
+            "add_target": {
+                "acts": [
+                    "FULL_IMPACT_TOTALLY"
+                ],
+                "dcts": [
+                    "FULL_IMPACT_TOTALLY"
+                ],
+                "hats": [
+                    "FULL_IMPACT_TOTALLY"
+                ],
+                "hits": [
+                    "FULL_IMPACT_TOTALLY"
+                ]
+            }
+        },
+        {
             "path": "arkcompiler/taihe_ffi_gen",
             "bundle_name": "taihe_ffi_gen",
             "add_bundle": [],
