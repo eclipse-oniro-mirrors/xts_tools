@@ -24,8 +24,10 @@ set -e
 
 source_file="$1"
 dest_file="$2"
+stamp_file="$3"
 
 mkdir -p "$(dirname "$dest_file")"
+mkdir -p "$(dirname ${stamp_file})"
 
 if [ -f "$source_file" ]; then
   cp -f "$source_file" "$dest_file"
@@ -34,4 +36,4 @@ else
   echo "source file not found, skip copy: $source_file"
 fi
 
-touch "${dest_file}.stamp"
+touch "${stamp_file}"
