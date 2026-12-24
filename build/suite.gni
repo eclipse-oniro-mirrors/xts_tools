@@ -75,12 +75,14 @@ template("ohos_app_xts_base") {
     testonly = true
   }
 
-  if (defined(invoker.without_syscap_json) && invoker.without_syscap_json == true) {
+  if (defined(invoker.without_syscap_json) &&
+      invoker.without_syscap_json == true) {
     assert(!path_exists("entry/src/main/syscap.json"))
     assert(!path_exists("entry/src/ohosTest/syscap.json"))
   }
 
-  if (XTS_SUITENAME != "hits" && (!defined(invoker.without_syscap_json) || invoker.without_syscap_json != true)) {
+  if (XTS_SUITENAME != "hits" && (!defined(invoker.without_syscap_json) ||
+                                  invoker.without_syscap_json != true)) {
     _deps += [ ":${_target_name_syscap}" ]
   }
 
@@ -122,7 +124,7 @@ template("ohos_testsuite_base") {
         read_file(rebase_path("${preloader_output_dir}") + "/parts_config.json",
                   "json")
 
-    _build_part = (XTS_SUITENAME == "acts_devices")
+    _build_part = XTS_SUITENAME == "acts_devices"
     if (defined(_parts_config[_part_full_name]) ||
         defined(_parts_config["${_part_full_name}_override"])) {
       _build_part = true
@@ -451,7 +453,7 @@ template("ohos_js_app_assist_static_suite") {
     forward_variables_from(invoker, "*")
     project_type = "testappassist"
     suite_type = "hap_static"
-    hvigor_home = "//prebuilts/tool/command-line-tools/26.x.static/hvigor"
+    hvigor_home = "//prebuilts/hvigorw/7.26.1.ats"
     nodejs_path =
         "//prebuilts/build-tools/common/nodejs/node-v18.20.1-linux-x64/bin/node"
     if (!defined(deps)) {
@@ -466,7 +468,7 @@ template("ohos_js_app_static_suite") {
     forward_variables_from(invoker, "*")
     project_type = "testapp"
     suite_type = "hap_static"
-    hvigor_home = "//prebuilts/tool/command-line-tools/26.x.static/hvigor"
+    hvigor_home = "//prebuilts/hvigorw/7.26.1.ats"
     nodejs_path =
         "//prebuilts/build-tools/common/nodejs/node-v18.20.1-linux-x64/bin/node"
     if (!defined(deps)) {
@@ -876,7 +878,7 @@ template("ohos_xts_part_name_filter") {
 
   # part_name filter.
   if (_build_suite) {
-    _build_part = (XTS_SUITENAME == "acts_devices")
+    _build_part = XTS_SUITENAME == "acts_devices"
     if (_subsystem_name == "kernel" || _subsystem_name == "common") {
       _build_part = true
     } else {
@@ -948,7 +950,8 @@ template("ohos_xts_copy_resource") {
          "resource_file is required in target ${target_name}")
   _src = "//prebuilts/xts_res/${XTS_SUITENAME}/" + invoker.resource_file
   _dst = "${SUITE_OUT_DIR}/resource/" + invoker.resource_file
-  _stamp = "${root_out_dir}/xts_copy_resource/${XTS_SUITENAME}/${target_name}.stamp"
+  _stamp =
+      "${root_out_dir}/xts_copy_resource/${XTS_SUITENAME}/${target_name}.stamp"
   action(target_name) {
     testonly = true
     script = "//test/xts/tools/build/copy_binary_file.sh"
