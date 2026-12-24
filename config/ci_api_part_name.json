@@ -3228,6 +3228,13 @@
         "drivers_interface_pcie"
       ],
       "build_targets": {}
+    },
+    {
+      "path": "interface/sdk_c/graphic/graphic_2d/native_drawing/slim/canvas_api.h",
+      "bundle_name": [
+        "graphic_utils_lite"
+      ],
+      "build_targets": {}
     }
   ]
 }
