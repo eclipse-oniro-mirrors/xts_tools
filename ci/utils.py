@@ -288,7 +288,7 @@ SYSCAP_PATTERN = re.compile(r'@syscap\s+(SystemCapability\.[\w.]+)')
 # 实测三仓分布: sdk-js 为 .ts/.ets, sdk_c 为 .h, drivers/interface 为 .idl/.h;
 # drivers/interface 下的 .cpp 属 hc-gen 工具源码, 不承载接口声明, 不纳入.
 # 这些文件原则上应声明 @syscap 注解, 缺失时精准编译仅输出 warning 提示(不拦截)
-INTERFACE_SOURCE_EXTENSIONS = {'.ts', '.ets', '.h', '.idl'}
+INTERFACE_SOURCE_EXTENSIONS = {'.ts', '.ets', '.ats', '.h', '.idl'}
 
 
 def extract_syscaps(file_path) -> set:
