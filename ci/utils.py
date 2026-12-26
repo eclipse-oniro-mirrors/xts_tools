@@ -309,6 +309,31 @@ def extract_syscaps(file_path) -> set:
     return syscaps
 
 
+def nearest_bundle_name(file_path, repo_root):
+    """
+    Walk up from the file's directory to the nearest bundle.json within repo_root
+    and return its component name, or None when none exists up to the repo root.
+
+    The driver interface repo (drivers/interface) is organized as component
+    directories, each carrying its own bundle.json (e.g. power/, usb/, and the
+    nested location/gnss/ etc.), so an interface file belongs to the component
+    of the nearest bundle.json above it. This derivation is purely path based:
+    unlike @syscap extraction it does not read the interface file itself, so it
+    also works for deleted or renamed-away files whose content is gone.
+    """
+    directory = Path(file_path).resolve().parent
+    root = Path(repo_root).resolve()
+    while directory != root and root in directory.parents:
+        candidate = directory / 'bundle.json'
+        if candidate.is_file():
+            try:
+                return json.loads(candidate.read_text(encoding='utf-8')).get('component', {}).get('name')
+            except Exception:
+                return None
+        directory = directory.parent
+    return None
+
+
 class BundleSyscapIndex:
     """
     syscap -> bundle_name index built from the bundle.json files across the codebase.

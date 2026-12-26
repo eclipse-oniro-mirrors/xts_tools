@@ -32,6 +32,7 @@ from utils import (
     WhitelistProcessor,
     BundleSyscapIndex,
     extract_syscaps,
+    nearest_bundle_name,
     INTERFACE_SOURCE_EXTENSIONS
 )
 
@@ -444,17 +445,31 @@ class GetInterfaceData(Ci_Manager):
         index = self._syscap_index or BundleSyscapIndex.get_index(self._code_root_dir)
         return index.get_bundle_names(syscaps)
 
+    # drivers/interface 专属推导: 从接口文件路径向上找最近的 bundle.json, 其
+    # component.name 即归属部件. 与 syscap 推导并集合并, 仅 driver 仓生效;
+    # 纯路径推导不读文件内容, 故对已删除/被改名的接口文件同样有效
+    def _get_driver_bundle_names(self, path) -> list:
+        driver_repo_path = MatchConfig.get_interface_path(InterfaceRepo.DRIVERS)
+        if not path.startswith(driver_repo_path + '/'):
+            return []
+        code_root = Path(self._code_root_dir)
+        name = nearest_bundle_name(code_root / path, code_root / driver_repo_path)
+        return [name] if name else []
+
     # 接口文件透明度检查(仅提示, 不影响匹配结果):
-    # 规则1 源码接口文件(.ts/.ets/.h/.idl)缺少 @syscap 注解, 无法自动推导归属;
+    # 规则1 源码接口文件(.ts/.ets/.ats/.h/.idl)缺少 @syscap 注解, 无法自动推导归属;
     #       原则上接口源码应声明注解, 缺失时只能依赖 ci_api_part_name.json 配置
+    #       (drivers/interface 例外: 就近 bundle.json 已推导出归属部件时不误报)
     # 规则2 文件声明了 @syscap 但全 codebase 无部件认领(bundle.json::syscap 数据缺口,
     #       该接口可能没有对应实现), 当前仅能靠配置兜底
     # 规则3 配置了 bundle_name 但未包含 syscap 推导出的归属部件(含目录级模糊匹配的
     #       配置条目); 理论上配置至少应覆盖接口所在部件, 再额外指定其它部件
     # 检查范围: 未被 ci_api_ignore.json 过滤的变更(新增+修改)接口文件
-    def _collect_interface_warnings(self, path, syscaps, syscap_bundles, config_bundles):
+    def _collect_interface_warnings(self, path, syscaps, syscap_bundles, config_bundles,
+                                    driver_bundles=None):
         if not syscaps:
-            if os.path.splitext(path)[1].lower() in INTERFACE_SOURCE_EXTENSIONS:
+            if os.path.splitext(path)[1].lower() in INTERFACE_SOURCE_EXTENSIONS \
+                and not driver_bundles:
                 self._interface_warnings.append(
                     "no @syscap: source interface file '{}' declares no @syscap annotation; "
                     "ownership cannot be derived automatically.".format(path))
@@ -501,6 +516,7 @@ class GetInterfaceData(Ci_Manager):
 
     # 接口仓统一处理逻辑
     def append_bundles_and_targets(self, change_list, interface_path, interface_configs):
+        is_driver_repo = (interface_path == MatchConfig.get_interface_path(InterfaceRepo.DRIVERS))
         for chg in change_list:
             if chg.path != interface_path:
                 continue
@@ -517,30 +533,43 @@ class GetInterfaceData(Ci_Manager):
                     self.match_path_list.append(path)
                     chg.set_already_match_utils(True)
 
+                # 1b) drivers/interface 专属推导: 目录树就近 bundle.json 的
+                #     component.name 即归属部件, 与 syscap 推导/配置 并集合并;
+                #     仅 driver 仓生效, 其它接口仓完全不受影响
+                driver_bundles = self._get_driver_bundle_names(path) if is_driver_repo else []
+                if driver_bundles:
+                    self.match_path_list.append(path)
+                    chg.set_already_match_utils(True)
+
                 # 2) 配置文件补充: 仅在需要额外bundle_name或指定build_targets时配置
                 config_bundles = self._append_config_bundles_and_targets(chg, path, interface_configs)
 
-                # 透明度检查: 上述两类匹配依据的质量告警(仅收集, 稍后统一输出)
+                # 透明度检查: 上述匹配依据的质量告警(仅收集, 稍后统一输出)
                 self._collect_interface_warnings(path,
                                                   self._get_file_syscaps(path),
                                                   syscap_bundles,
-                                                  config_bundles)
+                                                  config_bundles,
+                                                  driver_bundles)
 
-                if config_bundles or syscap_bundles:
-                    self.bundle_name_list += config_bundles + syscap_bundles
+                if config_bundles or syscap_bundles or driver_bundles:
+                    self.bundle_name_list += config_bundles + syscap_bundles + driver_bundles
 
     # 删除接口兜底处理逻辑: 删除的接口文件无法提取syscap, 单独依据
     # ci_api_rm_part_name.json 的配置项计算需编译的兜底用例;
     # 匹配计算复用 _append_config_bundles_and_targets, 与 ci_api_part_name.json 一致,
-    # 未配置的删除接口收集至 no_match_delete_list, 由 delete_error 统一报错拦截
+    # 未配置的删除接口收集至 no_match_delete_list, 由 delete_error 统一报错拦截.
+    # drivers/interface 例外: 就近 bundle.json 推导不读文件内容, 纯路径即可归属,
+    # 删除文件无需 rm 配置兜底(整个部件目录连同 bundle.json 一起删除时除外)
     def append_removed_api_bundles_and_targets(self, change_list, interface_path, interface_configs):
+        is_driver_repo = (interface_path == MatchConfig.get_interface_path(InterfaceRepo.DRIVERS))
         for chg in change_list:
             if chg.path != interface_path:
                 continue
             for path in chg.delete:
                 config_bundles = self._append_config_bundles_and_targets(chg, path, interface_configs)
-                if path in self.match_path_list:
-                    self.bundle_name_list += config_bundles
+                driver_bundles = self._get_driver_bundle_names(path) if is_driver_repo else []
+                if path in self.match_path_list or driver_bundles:
+                    self.bundle_name_list += config_bundles + driver_bundles
                 else:
                     self.no_match_delete_list.append(path)
 

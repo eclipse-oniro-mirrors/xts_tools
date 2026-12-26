@@ -36,27 +36,34 @@ XTS精准编译框架：
  ├─【新增/修改】
  │   ① 文件含 @syscap 注解，可根据 syscap 推导所属部件
  │      → 无需配置，自动编译推导出部件对应的用例 ── ✓（多数开发者止步于此）
- │   ② 无法根据 @syscap 推导所属部件（如无 @syscap 的脚本/翻译文件，或 syscap 无部件认领）
+ │   ①' drivers/interface 仓专属：无 @syscap 也可就近推导——从接口文件所在
+ │      目录沿目录树向上找最近的 bundle.json，其 component.name 即归属部件
+ │      → 无需配置 ── ✓（driver 仓多数开发者止步于此）
+ │   ② 无法根据 @syscap / 就近 bundle.json 推导所属部件（如无 @syscap 的脚本/翻译
+ │      文件、syscap 无部件认领，或 driver 仓根层等上溯不到 bundle.json 的文件）
  │      → ci_api_part_name.json 配置 bundle_name（不配则报错）
  │   ③ 文件修改需要额外编译指定部件的用例
- │      → ci_api_part_name.json 配置 bundle_name（可与①叠加，另可用 build_targets 追加额外目标）
+ │      → ci_api_part_name.json 配置 bundle_name（可与①/①'叠加，另可用 build_targets 追加额外目标）
  │
  └─【删除】文件内容不可读，不参与 syscap 与 ci_api_part_name.json 匹配
      ├─ 在 ci_api_ignore.json 配过 → 忽略 ── ✓（文档类删除走这条）
-     └─ 否则必须 ci_api_rm_part_name.json 配置兜底
+     ├─ drivers/interface 仓：就近 bundle.json 推导不读文件内容，删除的文件
+     │  同样可推导归属部件 → 无需配置 ── ✓
+     │  （仅当所属部件目录连同 bundle.json 一并删除导致上溯中断时，走下一条）
+     └─ 其余情况必须 ci_api_rm_part_name.json 配置兜底
         └─ 未配置 → 直接报错，报错信息引导至此配置
 ```
 
-一句话：能忽略走`ci_api_ignore.json`；能推导靠`@syscap`；推导不到或需额外编译配`ci_api_part_name.json`；要删除必配`ci_api_rm_part_name.json`。另注意：`ci_api_part_name.json`与`ci_api_rm_part_name.json`中的目录条目不带尾部`/`。
+一句话：能忽略走`ci_api_ignore.json`；能推导靠`@syscap`，`drivers/interface`仓还可靠目录树就近`bundle.json`（含删除的文件）；推导不到或需额外编译配`ci_api_part_name.json`；要删除必配`ci_api_rm_part_name.json`（`drivers/interface`仓就近推导已覆盖的除外）。另注意：`ci_api_part_name.json`与`ci_api_rm_part_name.json`中的目录条目不带尾部`/`。
 
 ### 配置文件书写详情
 
-接口仓文件变更，若影响XTS用例编译（如增删接口，用例可能引用受影响的接口），则需编译XTS目标验证。接口文件归属部件的匹配以**syscap自动推导为主**：接口文件中的`@syscap`注解与部件仓`bundle.json::component::syscap`求交，即可自动推导出接口归属部件，**带syscap注解的新接口文件无需任何配置**。配置文件仅作为补充，用于以下场景：
-- 接口文件无`@syscap`注解（如`build-tools`脚本、纯翻译文件等），无法自动推导归属
+接口仓文件变更，若影响XTS用例编译（如增删接口，用例可能引用受影响的接口），则需编译XTS目标验证。接口文件归属部件的匹配以**syscap自动推导为主**：接口文件中的`@syscap`注解与部件仓`bundle.json::component::syscap`求交，即可自动推导出接口归属部件，**带syscap注解的新接口文件无需任何配置**。`drivers/interface`仓另有第二推导源**就近`bundle.json`**：接口文件从所在目录沿目录树向上找到的最近一个`bundle.json`，其`component.name`即归属部件（该仓按部件目录组织，`power/`、`usb/`、嵌套的`location/gnss/`等均携带`bundle.json`）；此推导纯基于路径、不读文件内容，推导结果与syscap推导及配置的结果**并集合并**。就近推导不出（如仓根层的`OAT.xml`等无主文件）时，回落原有配置兜底流程，与原机制不冲突。配置文件仅作为补充，用于以下场景：
+- 接口文件无`@syscap`注解（如`build-tools`脚本、纯翻译文件等），且不属`drivers/interface`仓就近推导范围，无法自动推导归属
 - 接口变更需额外编译其它部件的用例（配置`bundle_name`）
 - 接口变更需指定额外XTS目标（配置`build_targets`）
 
-注意：**删除**接口文件时，因文件内容已不可读取，框架不将其纳入syscap推导与`ci_api_part_name.json`配置匹配，**必须在**[`ci_api_rm_part_name.json`](#删除接口兜底)**中配置兜底**；未配置时精准编译将直接报错，并在报错信息中引导至此配置
+注意：**删除**接口文件时，因文件内容已不可读取，框架不将其纳入syscap推导与`ci_api_part_name.json`配置匹配，**必须在**[`ci_api_rm_part_name.json`](#删除接口兜底)**中配置兜底**——`drivers/interface`仓例外：其就近`bundle.json`推导不读文件内容，删除的文件同样可推导归属部件，无需配置（详见[删除接口兜底](#删除接口兜底)）；未配置且无法就近推导归属时，精准编译将直接报错，并在报错信息中引导至此配置
 
 配置路径：[`test/xts/tools/config/ci_api_part_name.json`](https://gitcode.com/openharmony/xts_tools/blob/master/config/ci_api_part_name.json)
 
@@ -83,7 +90,7 @@ XTS精准编译框架：
 > 类型：字符串，接口目录或文件路径。若为目录，则该目录下所有文件变更都将视作匹配
 
 `bundle_name`
-> 类型：字符串列表，该接口目录或文件路径所归属/影响的**额外**部件仓名称。syscap推导出的部件会与本配置自动合并去重，因此此处只需填写syscap推导不到或需额外补充的部件；无`@syscap`注解的文件（无法自动推导）配置此项作为兜底，**此时必填，不能为空**
+> 类型：字符串列表，该接口目录或文件路径所归属/影响的**额外**部件仓名称。自动推导出的部件（syscap推导、`drivers/interface`仓就近`bundle.json`推导）会与本配置自动合并去重，因此此处只需填写推导不到或需额外补充的部件；无法自动推导的文件（如无`@syscap`注解且就近推导不到）配置此项作为兜底，**此时必填，不能为空**
 
 `build_targets`
 > 类型：对象，用于指定不同XTS套件中除`bundle_name`中部件对应的XTS目标外，受影响的额外XTS目标
@@ -108,21 +115,22 @@ Example
 
 #### 最终编译目标
 
-需编译的XTS套件目标 = 接口文件`@syscap`推导出的部件对应的XTS目标 + `bundle_name`中所配置部件对应的XTS目标 + `build_targets`中所配置的XTS目标 + 删除的接口文件经`ci_api_rm_part_name.json`配置兜底的部件对应的XTS目标（仅变更中存在删除的接口文件时参与计算，各部件级目标自动合并去重）
+需编译的XTS套件目标 = 接口文件`@syscap`推导出的部件对应的XTS目标 + `drivers/interface`仓接口文件（含删除的）就近`bundle.json`推导出的部件对应的XTS目标 + `bundle_name`中所配置部件对应的XTS目标 + `build_targets`中所配置的XTS目标 + 删除的接口文件经`ci_api_rm_part_name.json`配置兜底的部件对应的XTS目标（仅变更中存在删除的接口文件时参与计算，各部件级目标自动合并去重）
 
 #### 删除接口兜底
 
-删除的接口文件因内容不可读取，不参与syscap推导与`ci_api_part_name.json`配置匹配，**必须在[`test/xts/tools/config/ci_api_rm_part_name.json`](https://gitcode.com/openharmony/xts_tools/blob/master/config/ci_api_rm_part_name.json)中配置兜底**，由删除接口的开发者配置：
+删除的接口文件因内容不可读取，不参与syscap推导与`ci_api_part_name.json`配置匹配，**必须在[`test/xts/tools/config/ci_api_rm_part_name.json`](https://gitcode.com/openharmony/xts_tools/blob/master/config/ci_api_rm_part_name.json)中配置兜底**（`drivers/interface`仓例外，见下），由删除接口的开发者配置：
 
 - 配置结构与[`ci_api_part_name.json`](https://gitcode.com/openharmony/xts_tools/blob/master/config/ci_api_part_name.json)完全一致（`path`/`bundle_name`/`build_targets`），但**仅作用于删除的接口文件**
 - 仅当变更中存在删除的接口文件时，框架才会读取该配置计算兜底用例；匹配计算逻辑与`ci_api_part_name.json`一致（支持文件路径与目录前缀匹配）
-- **删除的接口文件未在该文件中配置时，精准编译将直接报错**（报错信息会引导至此配置），不允许删除接口而不配置兜底的情况出现；确不影响用例的文件删除（如文档）可通过[`ci_api_ignore.json`](https://gitcode.com/openharmony/xts_tools/blob/master/config/ci_api_ignore.json)配置忽略
+- **`drivers/interface`仓例外**：该仓的就近`bundle.json`推导纯基于路径、不读文件内容，删除的接口文件同样可从所在目录上溯出归属部件，**无需**在本配置中兜底；仅当所属部件目录连同`bundle.json`一并删除（上溯中断）时，才回落到本配置兜底，此时要求满足上述配置要求
+- **删除的接口文件既未在该文件中配置、又无法就近推导归属部件时，精准编译将直接报错**（报错信息会引导至此配置），不允许删除接口而不配置兜底的情况出现；确不影响用例的文件删除（如文档）可通过[`ci_api_ignore.json`](https://gitcode.com/openharmony/xts_tools/blob/master/config/ci_api_ignore.json)配置忽略
 
 ### 透明度告警
 
 匹配过程中框架会对变更接口文件（已被`ci_api_ignore.json`过滤的文件与删除的文件不在检查范围）做三类**提示性检查**，比对全部完成后以`[XTS WARNING]`统一输出，**不会阻塞编译**：
 
-1. **源码接口文件缺少`@syscap`注解**：归属只能依赖配置推导。如属正常（如kits聚合文件、工具脚本）可忽略；如是新接口，建议补充`@syscap`注解，即可免配置
+1. **源码接口文件缺少`@syscap`注解**：归属只能依赖配置（或`drivers/interface`仓就近`bundle.json`）推导。`drivers/interface`仓的文件若已由就近`bundle.json`推导出归属部件，本告警不再触发；其余告警如属正常（如kits聚合文件、工具脚本）可忽略；如是新接口，建议补充`@syscap`注解，即可免配置
 2. **声明了`@syscap`但无部件认领**：接口可能没有对应实现，或部件`bundle.json::component::syscap`漏声明。建议推动归属部件补声明，数据补全后配置兜底即可移除
 3. **配置的`bundle_name`未包含syscap推导出的归属部件**（含目录级模糊匹配命中的条目）：理论上配置至少应覆盖接口所在部件、再额外指定其它部件。该告警通常意味着配置失准（如目录配置映射到了错误部件），建议核对修正
 
