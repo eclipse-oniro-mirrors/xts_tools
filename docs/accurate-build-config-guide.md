@@ -84,7 +84,7 @@ XTS精准编译框架：
 
 #### 配置说明
 `<interface_repo_name>`
-> 类型：字符串，接口仓名称，目前支持`sdk-js`、`sdk_c`和`driver_interface`，线上版本中均有配置，开发者只需在对应接口仓配置中新增即可，后续若新增接口仓请联系XTS团队进行适配
+> 类型：字符串，接口仓名称，目前支持`sdk-js`、`sdk_c`和`driver_interface`。`sdk-js`与`sdk_c`线上版本中已有配置，开发者只需在对应接口仓配置中新增；`driver_interface`通常无需配置（其接口文件由`@syscap`与就近`bundle.json`自动推导归属，仅上溯不到`bundle.json`的文件才需配置）。后续若新增接口仓请联系XTS团队进行适配
 
 `path`
 > 类型：字符串，接口目录或文件路径。若为目录，则该目录下所有文件变更都将视作匹配
