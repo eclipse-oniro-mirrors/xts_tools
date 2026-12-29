@@ -2504,6 +2504,13 @@
       "build_targets": {}
     },
     {
+      "path": "interface/sdk_c/filemanagement/volume_manager",
+      "bundle_name": [
+        "storage_service"
+      ],
+      "build_targets": {}
+    },
+    {
       "path": "interface/sdk_c/global/resource_management",
       "bundle_name": [
         "resource_management"
