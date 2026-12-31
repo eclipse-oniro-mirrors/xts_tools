@@ -50,7 +50,7 @@
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/api/@ohos.arkui.layoutAlgorithm.static.d.ets",
+      "path": "interface/sdk-js/api/@ohos.arkui.layoutAlgorithm.d.ats",
       "bundle_name": [
         "ace_engine"
       ],
@@ -64,7 +64,7 @@
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/api/@ohos.arkui.lazyLayoutAlgorithm.static.d.ets",
+      "path": "interface/sdk-js/api/@ohos.arkui.lazyLayoutAlgorithm.d.ats",
       "bundle_name": [
         "ace_engine"
       ],
@@ -423,7 +423,7 @@
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/api/@ohos.annotation.static.d.ets",
+      "path": "interface/sdk-js/api/@ohos.annotation.d.ats",
       "bundle_name": [
         "sdk"
       ],
@@ -437,7 +437,7 @@
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/api/@ohos.base.static.d.ets",
+      "path": "interface/sdk-js/api/@ohos.base.d.ats",
       "bundle_name": [
         "sdk"
       ],
@@ -465,7 +465,7 @@
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/api/arkui/component/screen.static.d.ets",
+      "path": "interface/sdk-js/api/arkui/component/screen.d.ats",
       "bundle_name": [
         "window_manager"
       ],
@@ -703,56 +703,56 @@
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/api/@ohos.arkui.UIContext.static.d.ets",
+      "path": "interface/sdk-js/api/@ohos.arkui.UIContext.d.ats",
       "bundle_name": [
         "ace_engine"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/api/@ohos.arkui.component.static.d.ets",
+      "path": "interface/sdk-js/api/@ohos.arkui.component.d.ats",
       "bundle_name": [
         "ace_engine"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/api/@ohos.arkui.stateManagement.static.d.ets",
+      "path": "interface/sdk-js/api/@ohos.arkui.stateManagement.d.ats",
       "bundle_name": [
         "ace_engine"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/api/arkui/component/pasteButton.static.d.ets",
+      "path": "interface/sdk-js/api/arkui/component/pasteButton.d.ats",
       "bundle_name": [
         "security_component_manager"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/api/arkui/component/saveButton.static.d.ets",
+      "path": "interface/sdk-js/api/arkui/component/saveButton.d.ats",
       "bundle_name": [
         "security_component_manager"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/api/arkui/component/securityComponent.static.d.ets",
+      "path": "interface/sdk-js/api/arkui/component/securityComponent.d.ats",
       "bundle_name": [
         "security_component_manager"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/api/arkui/component/web.static.d.ets",
+      "path": "interface/sdk-js/api/arkui/component/web.d.ats",
       "bundle_name": [
         "ace_engine"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/api/@ohos.router.static.d.ets",
+      "path": "interface/sdk-js/api/@ohos.router.d.ats",
       "bundle_name": [
         "ace_engine"
       ],
@@ -845,7 +845,7 @@
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/kits/@kit.ArkUI.static.d.ets",
+      "path": "interface/sdk-js/kits/@kit.ArkUI.d.ats",
       "bundle_name": [
         "ace_engine"
       ],
@@ -1307,7 +1307,7 @@
       }
     },
     {
-      "path": "interface/sdk-js/arkts/@arkts.collections.static.d.ets",
+      "path": "interface/sdk-js/arkts/@arkts.collections.d.ats",
       "bundle_name": [],
       "build_targets": {}
     },
@@ -1408,21 +1408,21 @@
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/api/arkui/component/animation.static.d.ets",
+      "path": "interface/sdk-js/api/arkui/component/animation.d.ats",
       "bundle_name": [
         "ace_engine"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/api/arkui/component/web.static.d.ets",
+      "path": "interface/sdk-js/api/arkui/component/web.d.ats",
       "bundle_name": [
         "ace_engine"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/api/@ohos.uiAppearance.static.d.ets",
+      "path": "interface/sdk-js/api/@ohos.uiAppearance.d.ats",
       "bundle_name": [
         "ace_engine"
       ],
@@ -1436,427 +1436,427 @@
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/Array.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/Array.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/ArrayBuffer.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/ArrayBuffer.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/ArrayLike.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/ArrayLike.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/Atomics.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/Atomics.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/BigInt.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/BigInt.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/Boolean.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/Boolean.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/BuiltinArray.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/BuiltinArray.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/BuiltinArrayAlgorithms.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/BuiltinArrayAlgorithms.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/BuiltinArraySort.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/BuiltinArraySort.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/Byte.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/Byte.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/Char.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/Char.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/Chrono.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/Chrono.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/Class.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/Class.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/Comparable.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/Comparable.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/ConcatArray.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/ConcatArray.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/Console.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/Console.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/DataView.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/DataView.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/Date.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/Date.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/Double.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/Double.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/EAWorker.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/EAWorker.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/Error.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/Error.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/Errors.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/Errors.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/Exceptions.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/Exceptions.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/Float.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/Float.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/Function.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/Function.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/Functions.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/Functions.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/Global.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/Global.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/Int.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/Int.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/Intl.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/Intl.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/Iterator.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/Iterator.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/Job.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/Job.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/Json.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/Json.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/Jsonx.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/Jsonx.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/Long.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/Long.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/Map.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/Map.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/Math.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/Math.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/Message.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/Message.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/MessageHandler.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/MessageHandler.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/Numeric.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/Numeric.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/Object.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/Object.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/Promise.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/Promise.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/ReadonlyArray.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/ReadonlyArray.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/ReflecStaticField.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/ReflecStaticField.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/Reflect.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/Reflect.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/ReflectConstructor.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/ReflectConstructor.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/ReflectInstanceField.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/ReflectInstanceField.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/ReflectInstanceMethod.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/ReflectInstanceMethod.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/ReflectProxy.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/ReflectProxy.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/ReflectStaticMethod.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/ReflectStaticMethod.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/RegExp.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/RegExp.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/Set.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/Set.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/Short.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/Short.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/SparseArray.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/SparseArray.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/String.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/String.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/StringBuilder.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/StringBuilder.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/SyncPrimitives.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/SyncPrimitives.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/Tuple.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/Tuple.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/TypedArrays.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/TypedArrays.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/TypedUArrays.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/TypedUArrays.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/WorkerLocal.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/WorkerLocal.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/arkts/builtin/static/retention.static.d.ets",
+      "path": "interface/sdk-js/arkts/builtin/static/retention.d.ats",
       "bundle_name": [
         "runtime_core"
       ],
@@ -2178,7 +2178,7 @@
       "build_targets": {}
     },
     {
-      "path": "interface/sdk-js/api/@ohos.annotation.static.d.ets",
+      "path": "interface/sdk-js/api/@ohos.annotation.d.ats",
       "bundle_name": [
         "sdk"
       ],
